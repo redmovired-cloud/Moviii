@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Registro de Técnicos a Domicilio - Profex</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            transition: background-color 0.3s ease, color 0.2s ease, border-color 0.3s ease;
+        }
+
+        /* === MODO CLARO (por defecto) === */
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0a5f8a 0%, #0a4c6e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Botón de modo nocturno */
+        .dark-mode-toggle {
+     
+
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #1a1a2e;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        .night-mode-toggle:active { transform: scale(0.95); }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding-right: 50px; /* Espacio para el botón */
+        }
+
+
+
+
+        /* MODO NOCTURNO */
+        body.dark-mode {
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        body.dark-mode .register-container {
+            background: #1e1e2e;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-mode .form-header {
+            background: #2a2a3e;
+            border-bottom-color: #ff9800;
+        }
+
+        body.dark-mode .form-header h1 {
+            color: #ff9800;
+        }
+
+        body.dark-mode .form-header p {
+            color: #aaa;
+        }
+
+        body.dark-mode .brand-image {
+            background: #252538;
+        }
+
+        body.dark-mode .form-body {
+            background: #1e1e2e;
+        }
+
+        body.dark-mode .input-group label {
+            color: #ff9800;
+        }
+
+        body.dark-mode .input-group input,
+        body.dark-mode .input-group select,
+        body.dark-mode .input-group textarea {
+            background: #2a2a3e;
+            border-color: #3a3a4e;
+            color: #eee;
+        }
+
+        body.dark-mode .input-group input:focus,
+        body.dark-mode .input-group select:focus,
+        body.dark-mode .input-group textarea:focus {
+            border-color: #ff9800;
+            box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.2);
+        }
+
+        body.dark-mode hr {
+            background: linear-gradient(to right, #3a3a4e, #ff9800, #3a3a4e);
+        }
+
+        body.dark-mode .footer-note {
+            color: #aaa;
+            border-top-color: #3a3a4e;
+        }
+
+        body.dark-mode .btn-submit {
+            background: #ff9800;
+            box-shadow: 0 5px 0 #cc7a00;
+        }
+
+        body.dark-mode .btn-submit:hover {
+            background: #ffb74d;
+        }
+
+        body.dark-mode .btn-print {
+            background: #4caf50;
+            box-shadow: 0 5px 0 #2e7d32;
+        }
+
+        body.dark-mode .tech-symbol,
+        body.dark-mode .tool-rotate,
+        body.dark-mode .walking-tools span,
+        body.dark-mode .vibrating-tool,
+        body.dark-mode .blinking-light {
+            filter: brightness(1.1);
+        }
+
+        .register-container {
+            max-width: 1000px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.25), 0 8px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .form-header {
+            background: #eef6fc;
+            padding: 28px 32px 20px 32px;
+            border-bottom: 3px solid #1e88e5;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-size: 1.9rem;
+            color: #0a5f8a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .form-header p {
+            color: #2c6e9e;
+            margin-top: 8px;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        /* === LOGO CON MOVIMIENTO DE SÍMBOLOS TÉCNICOS === */
+        .brand-image {
+            background: #e3f2fd;
+            text-align: center;
+            padding: 16px 20px 10px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-principal {
+            max-width: 130px;
+            height: auto;
+            border-radius: 20px;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.1));
+            transition: transform 0.3s ease;
+        }
+
+        .logo-principal:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        /* Símbolos técnicos flotantes */
+        .tech-symbol {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            pointer-events: none;
+            animation: floatTech 2.5s ease-in-out infinite;
+        }
+
+        @keyframes floatTech {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0.5) rotate(0deg);
+            }
+            20% {
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.9;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(1.3) rotate(20deg);
+            }
+        }
+
+        /* Herramientas girando */
+        .tool-rotate {
+            position: absolute;
+            font-size: 22px;
+            animation: rotateTool 8s linear infinite;
+        }
+
+        @keyframes rotateTool {
+            from {
+                transform: rotate(0deg) translateX(70px) rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg) translateX(70px) rotate(-360deg);
+            }
+        }
+
+        /* Iconos técnicos caminando */
+        .walking-tools {
+            position: absolute;
+            bottom: 5px;
+            left: -50px;
+            display: flex;
+            gap: 12px;
+            animation: walkTools 10s linear infinite;
+        }
+
+        .walking-tools span {
+            font-size: 22px;
+            opacity: 0.7;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        @keyframes walkTools {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(calc(100% + 80px));
+            }
+        }
+
+        /* Herramienta vibrando */
+        .vibrating-tool {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 22px;
+            animation: vibrate 0.5s ease-in-out infinite;
+        }
+
+        @keyframes vibrate {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px) rotate(-5deg); }
+            75% { transform: translateX(3px) rotate(5deg); }
+        }
+
+        /* Luz intermitente */
+        .blinking-light {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            font-size: 20px;
+            animation: blinkLight 1s infinite;
+        }
+
+        @keyframes blinkLight {
+            0%, 100% { opacity: 1; text-shadow: 0 0 5px gold; }
+            50% { opacity: 0.3; text-shadow: 0 0 0px gold; }
+        }
+
+        /* === MARTILLO EN MARCHA (overlay) === */
+        .hammer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .hammer-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .hammer-animation {
+            text-align: center;
+            animation: hammerWorking 0.6s ease-in-out infinite;
+        }
+
+        @keyframes hammerWorking {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-30px) rotate(-15deg);
+            }
+            50% {
+                transform: translateY(0) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-30px) rotate(15deg);
+            }
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+
+        .hammer-animation span {
+            font-size: 100px;
+            display: inline-block;
+            filter: drop-shadow(0 0 20px #ff9800);
+        }
+
+        .hammer-text {
+            color: white;
+            font-size: 24px;
+            margin-top: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hammer-sparks {
+            position: absolute;
+            font-size: 30px;
+            animation: spark 0.8s ease-out infinite;
+        }
+
+        @keyframes spark {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+        }
+
+        /* Formulario estilos */
+        .form-body {
+            padding: 28px 32px 38px 32px;
+            background: white;
+        }
+
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            color: #1e6f9f;
+        }
+
+        .input-group input, 
+        .input-group select,
+        .input-group textarea {
+            padding: 12px 14px;
+            border: 1.5px solid #cde5f5;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            background: #fefefe;
+            outline: none;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: #42a5f5;
+            box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .row-doble {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .row-doble .input-group {
+            flex: 1;
+        }
+
+        hr {
+            margin: 20px 0 24px;
+            border: none;
+            height: 2px;
+            background: linear-gradient(to right, #cce6f5, #42a5f5, #cce6f5);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-submit {
+            flex: 2;
+            background: #1e88e5;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 5px 0 #0d4670;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .btn-print {
+            flex: 1;
+            background: #4caf50;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 5px 0 #2e7d32;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #42a5f5;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #0d4670;
+        }
+
+        .btn-submit:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0d4670;
+        }
+
+        .btn-print:hover {
+            background: #66bb6a;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #2e7d32;
+        }
+
+        .btn-print:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #2e7d32;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #2c6e9e;
+            margin-top: 24px;
+            border-top: 1px solid #cde5f5;
+            padding-top: 18px;
+        }
+
+        @media (max-width: 680px) {
+            .form-header h1 {
+                font-size: 1.4rem;
+            }
+            .form-body {
+                padding: 20px;
+            }
+            .two-columns {
+                gap: 12px;
+            }
+            .tool-rotate, .walking-tools, .vibrating-tool, .blinking-light {
+                display: none;
+            }
+            .dark-mode-toggle {
+                top: 10px;
+                right: 10px;
+                font-size: 22px;
+                padding: 8px 14px;
+            }
+        }
+
+        .toast-message {
+            visibility: hidden;
+            min-width: 260px;
+            background-color: #1565c0;
+            color: white;
+            text-align: center;
+            border-radius: 40px;
+            padding: 12px;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: visibility 0s, opacity 0.3s;
+            opacity: 0;
+        }
+        .toast-message.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Estilos para impresión */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .register-container {
+                box-shadow: none;
+                border-radius: 0;
+                max-width: 100%;
+            }
+            .btn-submit, .btn-print, .toast-message, .walking-tools, .vibrating-tool, .blinking-light, .tool-rotate, .dark-mode-toggle, .hammer-overlay {
+                display: none !important;
+            }
+            .brand-image {
+                background: white;
+            }
+            .form-header {
+                background: white;
+                border-bottom: 2px solid #ccc;
+            }
+            .input-group input, .input-group select, .input-group textarea {
+                border: none;
+                padding: 5px 0;
+                background: transparent;
+            }
+            .input-group label {
+                color: #000;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Botón de modo nocturno -->
+<button class="dark-mode-toggle" id="darkModeToggle">🌙</button>
+
+
+<!-- Overlay del martillo en marcha -->
+<div class="hammer-overlay" id="hammerOverlay">
+    <div>
+        <div class="hammer-animation">
+            <span>🔨</span>
+            <div class="hammer-sparks" style="position: absolute; left: 45%; top: 40%;">⚡</div>
+            <div class="hammer-sparks" style="position: absolute; right: 45%; top: 40%; animation-delay: 0.3s;">✨</div>
+        </div>
+        <div class="hammer-text">¡MARTILLO EN MARCHA!</div>
+        <div class="hammer-text" style="font-size: 16px; margin-top: 10px;">Guardando datos del técnico...</div>
+    </div>
+</div>
+
+<div class="register-container">
+    <div class="form-header">
+        <h1>
+            <span>🔧</span> Registrar Técnico / Profesional <span>🛠️</span>
+        </h1>
+        <p>Solicita servicio especializado a domicilio en minutos</p>
+    </div>
+
+    <!-- LOGO CON MOVIMIENTO DE SÍMBOLOS TÉCNICOS -->
+    <div class="brand-image">
+        <div class="logo-container">
+            <img src="img/WhatsApp Image 2026-05-06 at 11.20.03 PM (1).jpeg" alt="Logo Profex" class="logo-principal" style="border-radius: 35%;">
+            
+            <!-- Símbolos técnicos flotantes alrededor -->
+            <div class="tech-symbol" style="top: -15px; left: -20px; animation-delay: 0s;">🔧</div>
+            <div class="tech-symbol" style="top: -10px; right: -25px; animation-delay: 0.6s;">🛠️</div>
+            <div class="tech-symbol" style="bottom: -15px; left: -10px; animation-delay: 1.2s;">⚡</div>
+            <div class="tech-symbol" style="bottom: -10px; right: -20px; animation-delay: 1.8s;">🔩</div>
+            <div class="tech-symbol" style="top: 40%; left: -30px; animation-delay: 0.9s;">💻</div>
+            <div class="tech-symbol" style="top: 60%; right: -30px; animation-delay: 1.5s;">🔌</div>
+            <div class="tech-symbol" style="top: 20%; left: -25px; animation-delay: 0.3s;">📱</div>
+            <div class="tech-symbol" style="bottom: 40%; right: -25px; animation-delay: 2.1s;">🔨</div>
+            
+            <!-- Herramientas girando alrededor -->
+            <div class="tool-rotate" style="top: -20px; left: 50%; transform-origin: center;">🔧</div>
+            <div class="tool-rotate" style="bottom: -20px; left: 50%; transform-origin: center; animation-direction: reverse;">🪛</div>
+            
+            <!-- Iconos técnicos caminando -->
+            <div class="walking-tools">
+                <span>🔧</span>
+                <span>⚡</span>
+                <span>🔨</span>
+                <span>💻</span>
+                <span>🛠️</span>
+                <span>🔩</span>
+            </div>
+            
+            <!-- Herramienta vibrando -->
+            <div class="vibrating-tool">🔨⚡</div>
+            
+            <!-- Luz intermitente -->
+            <div class="blinking-light">💡</div>
+        </div>
+        <p style="margin-top: 10px; font-size: 12px; color: #1565c0;">🔧 Profesionales calificados 24/7 🛠️</p>
+    </div>
+
+    <div class="form-body">
+        <form id="formTecnico">
+            <div class="two-columns">
+                <div class="column">
+                    <div class="input-group">
+                        <label>NOMBRE COMPLETO *</label>
+                        <input type="text" id="nombre" placeholder="Ej: Carlos Méndez" required>
+                    </div>
+                    <div class="input-group">
+                        <label>TELÉFONO / CELULAR *</label>
+                        <input type="tel" id="telefono" placeholder="+52 55 1234 5678" required>
+                    </div>
+                    <div class="input-group">
+                        <label>DIRECCIÓN DEL SERVICIO *</label>
+                        <input type="text" id="direccionServicio" placeholder="Calle, número, colonia" required>
+                    </div>
+                    <div class="input-group">
+                        <label>FECHA PREFERIDA *</label>
+                        <input type="date" id="fechaPreferida" required>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="input-group">
+                        <label>ESPECIALIDAD / OFICIO *</label>
+                        <select id="especialidad" required>
+                            <option value="">Seleccionar especialidad</option>
+                            <option value="electricidad">⚡ Electricidad / Instalaciones</option>
+                            <option value="plomeria">🚰 Plomería / Fontanería</option>
+                            <option value="electronica">📱 Electrónica / Rep. dispositivos</option>
+                            <option value="reparacion_hogar">🔨 Reparaciones generales hogar</option>
+                            <option value="aire_acondicionado">❄️ Aire acondicionado / Climatización</option>
+                            <option value="informatica">💻 Informática / Redes / Soporte TI</option>
+                            <option value="construccion">🏗️ Construcción / Albañilería</option>
+                            <option value="mecanica">🔧 Mecánica / Mantenimiento industrial</option>
+                            <option value="otro">🛠️ Otro (especificar)</option>
+                        </select>
+                    </div>
+                    <div class="input-group" id="otroCampoContainer" style="display: none;">
+                        <label>Especificar otra especialidad</label>
+                        <input type="text" id="otroEspecialidad" placeholder="Ej: Carpintería, soldadura...">
+                    </div>
+                    <div class="row-doble">
+                        <div class="input-group">
+                            <label>URGENCIA</label>
+                            <select id="urgencia">
+                                <option value="normal">🕒 Normal (48-72h)</option>
+                                <option value="pronto">⚡ Pronto (24h)</option>
+                                <option value="inmediato">🚨 Inmediato (hoy / 4h)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>PRESUPUESTO ESTIMADO</label>
+                            <select id="presupuesto">
+                                <option value="sin_definir">Sin definir / A convenir</option>
+                                <option value="basico">$ - Económico</option>
+                                <option value="medio">$$ - Estándar</option>
+                                <option value="alto">$$$ - Premium / Urgente</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>DESCRIPCIÓN DEL TRABAJO *</label>
+                        <textarea id="descripcion" placeholder="Describe detalladamente la avería o servicio que necesitas..." required></textarea>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="btn-group">
+                <button type="submit" class="btn-submit">🔍 CONTACTAR TÉCNICO AHORA</button>
+                <button type="button" class="btn-print" id="btnPrint">🖨️ IMPRIMIR DATOS</button>
+            </div>
+            <div class="footer-note">
+                * Al enviar, nos pondremos en contacto contigo para confirmar disponibilidad y presupuesto sin compromiso.
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast-message">✅ Solicitud enviada - Te contactaremos pronto</div>
+
+<script>
+    (function() {
+        const form = document.getElementById('formTecnico');
+        const toast = document.getElementById('toastMsg');
+        const especialidadSelect = document.getElementById('especialidad');
+        const otroContainer = document.getElementById('otroCampoContainer');
+        const otroInput = document.getElementById('otroEspecialidad');
+        const printBtn = document.getElementById('btnPrint');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const hammerOverlay = document.getElementById('hammerOverlay');
+
+        // === MODO NOCTURNO ===
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode);
+            darkModeToggle.textContent = isDarkMode ? '☀️' : '🌙';
+        }
+
+        // Cargar preferencia de modo nocturno
+        const savedDarkMode = localStorage.getItem('darkMode');
+        if (savedDarkMode === 'true') {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.textContent = '☀️';
+        }
+
+        darkModeToggle.addEventListener('click', toggleDarkMode);
+
+        // === MOSTRAR MARTILLO EN MARCHA ===
+        function showHammer() {
+            hammerOverlay.classList.add('show');
+            // Ocultar después de 2 segundos
+            setTimeout(() => {
+                hammerOverlay.classList.remove('show');
+            }, 2000);
+        }
+
+        // Mostrar campo "otro" si selecciona esa opción
+        especialidadSelect.addEventListener('change', function() {
+            if (this.value === 'otro') {
+                otroContainer.style.display = 'block';
+                otroInput.setAttribute('required', 'required');
+            } else {
+                otroContainer.style.display = 'none';
+                otroInput.removeAttribute('required');
+                otroInput.value = '';
+            }
+        });
+
+        function showMessage(msg, isError = false) {
+            toast.textContent = msg || (isError ? '❌ Error, verifica los datos' : '✅ Solicitud enviada - Te contactaremos pronto');
+            if(isError) {
+                toast.style.backgroundColor = '#c62828';
+            } else {
+                toast.style.backgroundColor = '#1565c0';
+            }
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.style.backgroundColor = '#1565c0';
+            }, 3500);
+        }
+
+        function isValidFutureDate(dateString) {
+            const selectedDate = new Date(dateString);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            return selectedDate >= today;
+        }
+
+        // Función para guardar datos (simulando almacenamiento)
+        function saveToLocalStorage(datos) {
+            // Obtener registros existentes
+            let registros = JSON.parse(localStorage.getItem('tecnicosRegistrados') || '[]');
+            registros.push(datos);
+            localStorage.setItem('tecnicosRegistrados', JSON.stringify(registros));
+            console.log('✅ Datos guardados en localStorage:', datos);
+        }
+
+        // Función para obtener los datos actuales del formulario
+        function getCurrentFormData() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const direccion = document.getElementById('direccionServicio').value.trim();
+            const fecha = document.getElementById('fechaPreferida').value;
+            const especialidad = especialidadSelect.value;
+            const descripcion = document.getElementById('descripcion').value.trim();
+            let especialidadFinal = especialidad;
+            
+            if (especialidad === 'otro') {
+                especialidadFinal = otroInput.value.trim() || 'Especialidad no especificada';
+            }
+            
+            const opcionesEspecialidad = {
+                'electricidad': '⚡ Electricidad / Instalaciones',
+                'plomeria': '🚰 Plomería / Fontanería',
+                'electronica': '📱 Electrónica / Rep. dispositivos',
+                'reparacion_hogar': '🔨 Reparaciones generales hogar',
+                'aire_acondicionado': '❄️ Aire acondicionado',
+                'informatica': '💻 Informática / Redes / Soporte TI',
+                'construccion': '🏗️ Construcción / Albañilería',
+                'mecanica': '🔧 Mecánica / Mantenimiento industrial'
+            };
+            
+            const nombreEspecialidad = opcionesEspecialidad[especialidad] || especialidadFinal;
+            
+            const urgenciaMap = {
+                'normal': '🕒 Normal (48-72h)',
+                'pronto': '⚡ Pronto (24h)',
+                'inmediato': '🚨 Inmediato (hoy/4h)'
+            };
+            
+            const presupuestoMap = {
+                'sin_definir': 'Sin definir / A convenir',
+                'basico': '$ - Económico',
+                'medio': '$$ - Estándar',
+                'alto': '$$$ - Premium / Urgente'
+            };
+            
+            return {
+                id: Date.now(),
+                nombre: nombre || 'No especificado',
+                telefono: telefono || 'No especificado',
+                direccion: direccion || 'No especificado',
+                fecha: fecha || 'No especificada',
+                especialidad: nombreEspecialidad,
+                urgencia: urgenciaMap[document.getElementById('urgencia').value] || 'Normal',
+                presupuesto: presupuestoMap[document.getElementById('presupuesto').value] || 'Sin definir',
+                descripcion: descripcion || 'No especificada',
+                fechaRegistro: new Date().toLocaleString('es-ES'),
+                timestamp: new Date().toISOString()
+            };
+        }
+
+        // Función para imprimir los datos
+        function printData() {
+            const datos = getCurrentFormData();
+            
+            if (!datos.nombre || datos.nombre === 'No especificado') {
+                showMessage('⚠️ Complete al menos el nombre antes de imprimir', true);
+                return;
+            }
+            
+            const printWindow = window.open('', '_blank', 'width=800,height=600');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Registro Técnico - ${datos.nombre}</title>
+                    <meta charset="UTF-8">
+                    <style>
+                        body {
+                            font-family: 'Segoe UI', Arial, sans-serif;
+                            padding: 40px;
+                            margin: 0;
+                            background: white;
+                        }
+                        .print-header {
+                            text-align: center;
+                            border-bottom: 3px solid #1e88e5;
+                            padding-bottom: 20px;
+                            margin-bottom: 30px;
+                        }
+                        .print-header h1 {
+                            color: #0a5f8a;
+                            margin: 0;
+                            font-size: 28px;
+                        }
+                        .print-header .tech-icon {
+                            font-size: 40px;
+                            margin: 10px 0;
+                        }
+                        .print-section {
+                            margin-bottom: 25px;
+                            page-break-inside: avoid;
+                        }
+                        .print-section h3 {
+                            color: #1e88e5;
+                            border-left: 4px solid #ff9800;
+                            padding-left: 12px;
+                            margin-bottom: 12px;
+                        }
+                        .data-row {
+                            display: flex;
+                            padding: 8px 0;
+                            border-bottom: 1px solid #e0e0e0;
+                        }
+                        .data-label {
+                            font-weight: bold;
+                            width: 180px;
+                            color: #0a5f8a;
+                        }
+                        .data-value {
+                            flex: 1;
+                            color: #333;
+                        }
+                        .print-footer {
+                            margin-top: 40px;
+                            padding-top: 20px;
+                            border-top: 2px solid #e0e0e0;
+                            text-align: center;
+                            font-size: 12px;
+                            color: #666;
+                        }
+                        .tech-decoration {
+                            text-align: center;
+                            font-size: 24px;
+                            margin-top: 20px;
+                            opacity: 0.7;
+                        }
+                        @media print {
+                            body {
+                                padding: 20px;
+                            }
+                            .no-print {
+                                display: none;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header">
+                        <div class="tech-icon">🔧 🛠️ ⚡ 🔨 💻</div>
+                        <h1>📋 SOLICITUD DE TÉCNICO A DOMICILIO</h1>
+                        <p>Profex - Servicio técnico profesional 24/7</p>
+                    </div>
+                    
+                    <div class="print-section">
+                        <h3>🔧 DATOS DEL CLIENTE</h3>
+                        <div class="data-row">
+                            <div class="data-label">Nombre completo:</div>
+                            <div class="data-value">${datos.nombre}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Teléfono / Celular:</div>
+                            <div class="data-value">${datos.telefono}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Dirección del servicio:</div>
+                            <div class="data-value">${datos.direccion}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Fecha preferida:</div>
+                            <div class="data-value">${datos.fecha}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="print-section">
+                        <h3>🛠️ DETALLES DEL SERVICIO</h3>
+                        <div class="data-row">
+                            <div class="data-label">Especialidad requerida:</div>
+                            <div class="data-value">${datos.especialidad}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Nivel de urgencia:</div>
+                            <div class="data-value">${datos.urgencia}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Presupuesto estimado:</div>
+                            <div class="data-value">${datos.presupuesto}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Descripción del trabajo:</div>
+                            <div class="data-value">${datos.descripcion.replace(/\n/g, '<br>')}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="print-section">
+                        <h3>📅 REGISTRO</h3>
+                        <div class="data-row">
+                            <div class="data-label">Fecha de solicitud:</div>
+                            <div class="data-value">${datos.fechaRegistro}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-decoration">
+                        🔧 ¡Gracias por confiar en nuestros técnicos profesionales! 🛠️
+                    </div>
+                    
+                    <div class="print-footer">
+                        <p>Este documento es un comprobante de solicitud. Un asesor se comunicará en breve.</p>
+                        <p>Profex - Soluciones técnicas a domicilio ⚡🔨💻</p>
+                    </div>
+                    
+                    <div class="no-print" style="text-align: center; margin-top: 30px;">
+                        <button onclick="window.print();" style="padding: 10px 20px; background: #1e88e5; color: white; border: none; border-radius: 5px; cursor: pointer;">🖨️ Imprimir este documento</button>
+                        <button onclick="window.close();" style="padding: 10px 20px; margin-left: 10px; background: #666; color: white; border: none; border-radius: 5px; cursor: pointer;">❌ Cerrar</button>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            showMessage('📄 Ventana de impresión abierta', false);
+        }
+
+        printBtn.addEventListener('click', printData);
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const direccion = document.getElementById('direccionServicio').value.trim();
+            const fecha = document.getElementById('fechaPreferida').value;
+            const especialidad = especialidadSelect.value;
+            const descripcion = document.getElementById('descripcion').value.trim();
+            let especialidadFinal = especialidad;
+
+            if(!nombre || !telefono || !direccion || !fecha || !especialidad || !descripcion) {
+                showMessage('⚠️ Todos los campos marcados con * son obligatorios', true);
+                return;
+            }
+
+            if (especialidad === 'otro') {
+                const otroTexto = otroInput.value.trim();
+                if (!otroTexto) {
+                    showMessage('✏️ Por favor especifica la especialidad en el campo "Otro"', true);
+                    return;
+                }
+                especialidadFinal = otroTexto;
+            }
+
+            if (!isValidFutureDate(fecha)) {
+                showMessage('📅 La fecha debe ser igual o posterior al día de hoy', true);
+                return;
+            }
+
+            if (telefono.length < 7) {
+                showMessage('📞 El número de teléfono parece incompleto, verifica', true);
+                return;
+            }
+
+            if (descripcion.split(/\s+/).filter(w => w.length > 0).length < 4) {
+                showMessage('📝 Por favor describe con más detalle el trabajo a realizar (mínimo 4 palabras)', true);
+                return;
+            }
+
+            // MOSTRAR MARTILLO EN MARCHA
+            showHammer();
+
+            // Simular proceso de guardado
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            const datosRegistro = {
+                nombre,
+                telefono,
+                direccionServicio: direccion,
+                fechaPreferida: fecha,
+                especialidad: especialidadFinal,
+                urgencia: document.getElementById('urgencia').value,
+                presupuesto: document.getElementById('presupuesto').value,
+                descripcionTrabajo: descripcion,
+                fechaRegistro: new Date().toISOString()
+            };
+            
+            // Guardar en localStorage
+            saveToLocalStorage(datosRegistro);
+            console.log('✅ Solicitud de técnico a domicilio guardada:', datosRegistro);
+            
+            showMessage(`🔧 ¡Gracias ${nombre}! Hemos recibido tu solicitud de ${especialidadFinal}. Un asesor te contactará en breve.`, false);
+            
+            // Limpiar formulario (opcional)
+            // form.reset();
+            
+            setTimeout(() => {
+                if(confirm('¿Desea imprimir un comprobante de su solicitud?')) {
+                    printData();
+                }
+            }, 500);
+        });
+    })();
+</script>
+</body>
+</html>

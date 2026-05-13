@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>🚛 MoviRed EXPRESS | Waze + Mapa Interactivo</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Leaflet (reemplazo de Google Maps) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.4s ease;
+        }
+        
+        body.night-mode .travel-card { background: #1e1e2f; }
+        body.light-mode {
+            background: linear-gradient(135deg, #8B0000 0%, #DC143C 50%, #B22222 100%);
+        }
+        body.light-mode .travel-card { background: rgba(255, 255, 255, 0.97); }
+        body.light-mode .status-header { background: #fff5f5; }
+        body.light-mode .driver-arrival { background: linear-gradient(135deg, #8B0000, #DC143C); color: white; }
+        body.light-mode .eta-badge { background: #8B0000; color: white; }
+        body.light-mode .form-group input, body.light-mode .form-group select { background: #ffffff; border-color: #ffb3b3; color: #1e1e2f; }
+        body.light-mode .form-group label { color: #8B0000; }
+        body.light-mode .price-card { background: linear-gradient(135deg, #8B0000, #DC143C); color: white; }
+        
+        .travel-card {
+            max-width: 800px;
+            width: 100%;
+            border-radius: 42px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .header-logo {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 3px solid #ffd700;
+            overflow: hidden;
+            position: relative;
+        }
+        body.light-mode .header-logo { background: linear-gradient(135deg, #8B0000, #DC143C, #B22222); }
+        
+        .night-mode-toggle {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #1a1a2e;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding-right: 50px;
+        }
+        
+        .moving-logo {
+            display: inline-block;
+            animation: logoMove 4.5s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        
+        @keyframes logoMove {
+            0% { transform: translateX(-5px) translateY(0px) rotate(0deg); }
+            25% { transform: translateX(0px) translateY(-3px) rotate(-2deg); }
+            50% { transform: translateX(5px) translateY(0px) rotate(0deg); }
+            75% { transform: translateX(0px) translateY(3px) rotate(2deg); }
+            100% { transform: translateX(-5px) translateY(0px) rotate(0deg); }
+        }
+        
+        .logo-img {
+            width: 95px;
+            height: 95px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffd700;
+            letter-spacing: 1px;
+        }
+        
+        .logo-slogan {
+            font-size: 0.65rem;
+            color: #cccccc;
+            margin-top: 3px;
+        }
+        
+        .status-header {
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .driver-arrival, .eta-badge {
+            padding: 5px 12px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+        }
+        
+        .price-card {
+            margin: 10px 20px;
+            padding: 12px 20px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            flex-wrap: wrap;
+        }
+        
+        .price-amount { font-size: 1.5rem; font-weight: 800; }
+        .price-detail { font-size: 0.7rem; opacity: 0.9; }
+        
+        .map-container { 
+            margin: 15px 20px; 
+            border-radius: 28px; 
+            overflow: hidden; 
+            border: 3px solid #ffd700;
+            height: 400px;
+        }
+        
+        #map { width: 100%; height: 100%; background: #e9e9e9; }
+        
+        .waze-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 10px 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-waze {
+            flex: 1;
+            background: linear-gradient(135deg, #33ccff, #1e90ff);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .btn-waze:active { transform: scale(0.97); }
+        
+        .map-instruction {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 8px;
+            margin: 0 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .instruction-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .pickup-badge { background: #4285F4; color: white; }
+        .destiny-badge { background: #EA4335; color: white; }
+        
+        .driver-section-main {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+        }
+        
+        .driver-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+        
+        .vehicle-detail {
+            display: flex;
+            gap: 10px;
+            padding: 8px 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .vehicle-detail-item {
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            background: rgba(0,0,0,0.3);
+        }
+        
+        .form-section { padding: 15px 20px; }
+        .form-title { font-weight: 700; margin-bottom: 10px; font-size: 1rem; color: #ffd700; }
+        .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+        .form-group { flex: 1; min-width: 140px; }
+        .form-group label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px; color: #ffd700; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 12px; border-radius: 20px; font-family: inherit; font-size: 0.85rem; border: 1px solid #ffd700; background: rgba(0,0,0,0.5); color: white; }
+        
+        .pickup-input { border-left: 4px solid #4285F4 !important; }
+        .destiny-input { border-left: 4px solid #EA4335 !important; }
+        
+        .location-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .location-btn {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+            border: none;
+            border-radius: 60px;
+            padding: 8px 14px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .security-card {
+            margin: 10px 20px;
+            padding: 10px 15px;
+            border-radius: 18px;
+            font-size: 0.75rem;
+            border-left: 5px solid #ffd700;
+            background: rgba(0,0,0,0.3);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 10px 20px 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-primary, .btn-secondary, .btn-print {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 0;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .btn-primary { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1a1a2e; }
+        .btn-secondary { background: #e2e8f0; color: #1e2b3c; }
+        .btn-print { background: #2b7a3e; color: white; }
+        
+        .footer-note {
+            text-align: center;
+            font-size: 0.65rem;
+            padding: 12px;
+            color: #ccc;
+        }
+        
+        .gps-status {
+            font-size: 0.65rem;
+            margin: 0 20px 10px 20px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: block;
+            background: rgba(0,0,0,0.4);
+        }
+        
+        .motocarro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+        }
+        
+        .motocarro-animation {
+            text-align: center;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            padding: 30px 50px;
+            border-radius: 60px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: bounceIn 0.5s ease;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .motocarro-moving { font-size: 6rem; display: inline-block; animation: motocarroDrive 1.2s ease-in-out infinite; }
+        
+        @keyframes motocarroDrive {
+            0% { transform: translateX(-30px); }
+            50% { transform: translateX(30px); }
+            100% { transform: translateX(-30px); }
+        }
+        
+        .registro-preview {
+            margin: 0 20px 15px;
+            padding: 12px;
+            border-radius: 16px;
+            font-size: 0.7rem;
+            display: none;
+            background: #2e7d32;
+            color: white;
+        }
+        
+        .registro-preview.visible { display: block; }
+        
+        @media (max-width: 600px) {
+            .logo-container { flex-direction: column; text-align: center; padding-right: 0; margin-top: 40px; }
+            .logo-img { width: 55px; height: 55px; }
+            .price-amount { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body class="night-mode">
+
+<div class="travel-card">
+    <div class="header-logo">
+        <button class="night-mode-toggle" id="nightModeBtn"><i class="fas fa-sun"></i></button>
+        <div class="logo-container">
+            <div class="moving-logo">
+                <img src="img/Image 2026-04-29 at 7.18.43 PM.png" alt="MoviRed EXPRESS Logo" class="logo-img" id="logoImage" onerror="this.style.display='none'; this.parentNode.innerHTML+='<div style=\'width:65px;height:65px;background:linear-gradient(135deg,#ffd700,#ff8c00);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;\'>🛺</div>'">
+            </div>
+            <div class="logo-text-container">
+                <div class="logo-text">MoviRed EXPRESS 🏍️💨</div>
+                <div class="logo-slogan"><i class="fas fa-map-marked-alt"></i> Click en mapa para colocar marcadores</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-header">
+        <div class="driver-arrival"><i class="fas fa-motorcycle"></i> 🛺 Conductor asignado</div>
+        <div class="eta-badge"><i class="fas fa-clock"></i> Distancia: <span id="distanciaKm">0</span> km</div>
+    </div>
+
+    <div class="price-card">
+        <div class="price-label"><i class="fas fa-tag"></i>💰 TOTAL DEL VIAJE</div>
+        <div><span class="price-amount" id="precioTotal">$0.00</span><div class="price-detail" id="detallePrecio">Selecciona origen y destino</div></div>
+    </div>
+
+    <div class="driver-section-main">
+        <div class="driver-avatar"><i class="fas fa-user-astronaut"></i></div>
+        <div class="driver-info">
+            <h3 id="selectedDriverName">Carlos E. Rueda</h3>
+            <p><i class="fas fa-star-of-life"></i> 4.97 · 1,280 viajes · Conductor verificado</p>
+        </div>
+    </div>
+
+    <div class="vehicle-detail">
+        <div class="vehicle-detail-item"><i class="fas fa-hashtag"></i> Placa: MCZ-48F</div>
+        <div class="vehicle-detail-item"><i class="fas fa-cogs"></i> Modelo: Kross Cargo 250</div>
+        <div class="vehicle-detail-item"><i class="fas fa-boxes"></i> Capacidad: 400 kg / 2 pasajeros</div>
+    </div>
+
+    <!-- MAPA CON LEAFLET -->
+    <div class="map-container">
+        <div id="map"></div>
+    </div>
+
+    <!-- BOTONES DE WAZE -->
+    <div class="waze-buttons">
+        <button class="btn-waze" id="wazePickupBtn"><i class="fab fa-waze"></i> Navegar a RECOGIDA con Waze</button>
+        <button class="btn-waze" id="wazeDestinyBtn"><i class="fab fa-waze"></i> Navegar a DESTINO con Waze</button>
+    </div>
+
+    <div class="map-instruction">
+        <span class="instruction-badge pickup-badge"><i class="fas fa-map-marker-alt"></i> 🔵 AZUL = RECOGIDA (click en mapa)</span>
+        <span class="instruction-badge destiny-badge"><i class="fas fa-flag-checkered"></i> 🔴 ROJO = DESTINO (click en mapa)</span>
+    </div>
+
+    <div class="form-section">
+        <div class="form-title"><i class="fas fa-clipboard-list"></i> Registro de Viaje</div>
+        <div class="form-row">
+            <div class="form-group"><label>Nombre pasajero</label><input type="text" id="pasajeroNombre" value="Ana Martínez"></div>
+            <div class="form-group"><label>Teléfono</label><input type="tel" id="pasajeroTelefono" value="311 789 4567"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label><i class="fas fa-map-marker-alt"></i> Dirección RECOGIDA</label>
+                <input type="text" id="direccionRecogida" class="pickup-input" readonly placeholder="Click en el mapa para colocar recogida">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-flag-checkered"></i> Destino final</label>
+                <input type="text" id="direccionDestino" class="destiny-input" readonly placeholder="Click en el mapa para colocar destino">
+            </div>
+        </div>
+        <div class="location-buttons" style="margin: 0 20px 10px 20px;">
+            <button type="button" class="location-btn" id="useMyLocationBtn"><i class="fas fa-location-dot"></i> Mi ubicación (recogida)</button>
+            <button type="button" class="location-btn" id="resetDestinyBtn"><i class="fas fa-sync-alt"></i> Resetear destino cerca</button>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Fecha viaje</label><input type="date" id="fechaViaje"></div>
+            <div class="form-group"><label>Hora estimada</label><input type="time" id="horaViaje"></div>
+            <div class="form-group"><label>Tipo carga</label><select id="tipoCarga"><option>Paquetes</option><option selected>Mercado / Víveres</option><option>Encomienda</option><option>Pasajeros</option></select></div>
+        </div>
+        <div class="form-row"><div class="form-group"><label>Observaciones</label><input type="text" id="observaciones" value="Entregar en portería"></div></div>
+    </div>
+
+    <div id="gpsStatus" class="gps-status">
+        <i class="fas fa-info-circle"></i> 🔵 Click en mapa para RECOGIDA | 🔴 Click en mapa para DESTINO
+    </div>
+
+    <div class="security-card">
+        <i class="fas fa-shield-alt"></i>
+        <div><strong>🛡️ Seguridad en el camino</strong> · Rastreo en vivo · Conductor verificado · Monitoreo 24/7</div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-primary" id="btnRegistrarViaje"><i class="fas fa-save"></i> SOLICITAR VIAJE</button>
+        <button class="btn-secondary" id="btnLimpiarForm"><i class="fas fa-eraser"></i> LIMPIAR</button>
+        <button class="btn-print" id="btnImprimirRegistro"><i class="fas fa-print"></i> IMPRIMIR</button>
+    </div>
+
+    <div id="registroPreview" class="registro-preview"></div>
+    <div class="footer-note">🔵 AZUL = Recogida | 🔴 ROJO = Destino | 📍 Click en el mapa para colocar</div>
+</div>
+
+<div id="motocarroOverlay" class="motocarro-overlay">
+    <div class="motocarro-animation">
+        <div class="motocarro-moving">🛺💨</div>
+        <div class="motocarro-text">¡MoviRed en Marcha! 🚚</div>
+        <div>Tu viaje está siendo procesado...</div>
+    </div>
+</div>
+
+<script>
+    // ==================== CONFIGURACIÓN ====================
+    let map, pickupMarker, destinyMarker;
+    let pickupPos = null;
+    let destinyPos = null;
+    let currentLocationWatch = null;
+    
+    const CONDUCTOR = {
+        nombre: "Carlos E. Rueda",
+        calificacion: 4.97,
+        viajes: 1280,
+        placa: "MCZ-48F",
+        modelo: "Kross Cargo 250",
+        capacidad: "400 kg / 2 pasajeros"
+    };
+    
+    // Calcular distancia (Haversine)
+    function calcularDistanciaKm(origen, destino) {
+        if (!origen || !destino) return 0;
+        const R = 6371;
+        const dLat = (destino.lat - origen.lat) * Math.PI / 180;
+        const dLon = (destino.lng - origen.lng) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(origen.lat * Math.PI / 180) * Math.cos(destino.lat * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+    }
+    
+    function calcularPrecio(distanciaKm) {
+        const base = 15, tarifaKm = 5;
+        const calculado = base + (distanciaKm * tarifaKm);
+        const precio = Math.min(calculado, 70);
+        return { precio: Math.round(precio * 100) / 100, distancia: distanciaKm, detalles: `Base $${base} + $${tarifaKm} x ${distanciaKm.toFixed(2)}km = $${calculado.toFixed(2)} (máx $70)` };
+    }
+    
+    function actualizarPrecioUI() {
+        if (pickupPos && destinyPos) {
+            const dist = calcularDistanciaKm(pickupPos, destinyPos);
+            const precioInfo = calcularPrecio(dist);
+            document.getElementById('precioTotal').textContent = `$${precioInfo.precio} MXN`;
+            document.getElementById('detallePrecio').innerHTML = `📏 ${dist.toFixed(2)} km • ${precioInfo.detalles}`;
+            document.getElementById('distanciaKm').textContent = dist.toFixed(2);
+            if (precioInfo.precio === 70 && (15 + dist * 5) > 70) {
+                document.getElementById('detallePrecio').innerHTML += `<br><span style="font-size:0.65rem;">⚠️ Límite máximo de $70 MXN aplicado</span>`;
+            }
+            return dist;
+        } else if (pickupPos && !destinyPos) {
+            document.getElementById('precioTotal').textContent = `$0.00`;
+            document.getElementById('detallePrecio').innerHTML = `⚠️ Selecciona un destino en el mapa (marcador ROJO)`;
+            document.getElementById('distanciaKm').textContent = "0";
+        }
+        return 0;
+    }
+    
+    // Geocodificación inversa con Nominatim (OpenStreetMap)
+    async function reverseGeocode(lat, lng, inputId) {
+        try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+            const data = await response.json();
+            if (data.display_name) {
+                document.getElementById(inputId).value = data.display_name.substring(0, 100);
+            } else {
+                document.getElementById(inputId).value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            }
+        } catch (error) {
+            document.getElementById(inputId).value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        }
+    }
+    
+    function actualizarDirecciones() {
+        if (pickupPos) reverseGeocode(pickupPos.lat, pickupPos.lng, 'direccionRecogida');
+        if (destinyPos) reverseGeocode(destinyPos.lat, destinyPos.lng, 'direccionDestino');
+    }
+    
+    function generarDestinoCercano(lat, lng) {
+        const angulo = Math.random() * Math.PI * 2;
+        const distancia = 0.003 + Math.random() * 0.006;
+        return { lat: lat + Math.cos(angulo) * distancia, lng: lng + Math.sin(angulo) * distancia };
+    }
+    
+    function mostrarMotocarro() {
+        const overlay = document.getElementById('motocarroOverlay');
+        overlay.style.display = 'flex';
+        setTimeout(() => overlay.style.display = 'none', 3000);
+    }
+    
+    // ==================== WAZE NAVEGACIÓN ====================
+    function abrirWaze(lat, lng, tipo) {
+        if (!lat || !lng) {
+            alert(`⚠️ Primero coloca el marcador de ${tipo} en el mapa`);
+            return;
+        }
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        const wazeAppUrl = `waze://?ll=${lat},${lng}&navigate=yes`;
+        const wazeWebUrl = `https://www.waze.com/ul?ll=${lat},${lng}&navigate=yes`;
+        
+        if (isMobile) {
+            window.location.href = wazeAppUrl;
+            setTimeout(() => { window.location.href = wazeWebUrl; }, 2500);
+        } else {
+            window.open(wazeWebUrl, '_blank');
+        }
+    }
+    
+    // ==================== INICIALIZAR MAPA LEAFLET ====================
+    function initMap() {
+        const centroInicial = { lat: 4.7110, lng: -74.0721 }; // Bogotá
+        
+        map = L.map('map').setView([centroInicial.lat, centroInicial.lng], 13);
+        
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CartoDB',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // Marcador recogida (AZUL)
+        const pickupIcon = L.divIcon({ html: '<div style="background:#4285F4; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.3);"><i class="fas fa-map-marker-alt" style="color:white; font-size:16px;"></i></div>', iconSize: [32, 32], popupAnchor: [0, -16] });
+        
+        // Marcador destino (ROJO)
+        const destinyIcon = L.divIcon({ html: '<div style="background:#EA4335; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.3);"><i class="fas fa-flag-checkered" style="color:white; font-size:16px;"></i></div>', iconSize: [32, 32], popupAnchor: [0, -16] });
+        
+        pickupMarker = L.marker([centroInicial.lat, centroInicial.lng], { draggable: true, icon: pickupIcon }).addTo(map);
+        destinyMarker = L.marker([centroInicial.lat + 0.01, centroInicial.lng + 0.01], { draggable: true, icon: destinyIcon }).addTo(map);
+        
+        pickupMarker.on('dragend', async function(e) {
+            const pos = e.target.getLatLng();
+            pickupPos = { lat: pos.lat, lng: pos.lng };
+            await reverseGeocode(pos.lat, pos.lng, 'direccionRecogida');
+            actualizarPrecioUI();
+            document.getElementById('gpsStatus').innerHTML = '<i class="fas fa-check-circle"></i> 📍 Recogida actualizada';
+        });
+        
+        destinyMarker.on('dragend', async function(e) {
+            const pos = e.target.getLatLng();
+            destinyPos = { lat: pos.lat, lng: pos.lng };
+            await reverseGeocode(pos.lat, pos.lng, 'direccionDestino');
+            actualizarPrecioUI();
+            document.getElementById('gpsStatus').innerHTML = '<i class="fas fa-check-circle"></i> 🚩 Destino actualizado';
+        });
+        
+        // Click en mapa para colocar marcadores (alternar)
+        let nextIsPickup = true;
+        map.on('click', async function(e) {
+            if (nextIsPickup) {
+                pickupMarker.setLatLng(e.latlng);
+                pickupPos = { lat: e.latlng.lat, lng: e.latlng.lng };
+                await reverseGeocode(e.latlng.lat, e.latlng.lng, 'direccionRecogida');
+                document.getElementById('gpsStatus').innerHTML = '<i class="fas fa-check-circle"></i> 🔵 Recogida colocada. Ahora coloca el DESTINO (ROJO)';
+                nextIsPickup = false;
+            } else {
+                destinyMarker.setLatLng(e.latlng);
+                destinyPos = { lat: e.latlng.lat, lng: e.latlng.lng };
+                await reverseGeocode(e.latlng.lat, e.latlng.lng, 'direccionDestino');
+                document.getElementById('gpsStatus').innerHTML = '<i class="fas fa-check-circle"></i> 🔴 Destino colocado. ¡Listo para solicitar viaje!';
+                nextIsPickup = true;
+            }
+            actualizarPrecioUI();
+        });
+        
+        // Posiciones iniciales por defecto
+        pickupPos = { lat: centroInicial.lat, lng: centroInicial.lng };
+        destinyPos = { lat: centroInicial.lat + 0.008, lng: centroInicial.lng + 0.008 };
+        pickupMarker.setLatLng([pickupPos.lat, pickupPos.lng]);
+        destinyMarker.setLatLng([destinyPos.lat, destinyPos.lng]);
+        actualizarDirecciones();
+        actualizarPrecioUI();
+        
+        // Intentar obtener ubicación real
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    pickupMarker.setLatLng([userPos.lat, userPos.lng]);
+                    pickupPos = userPos;
+                    destinyPos = generarDestinoCercano(userPos.lat, userPos.lng);
+                    destinyMarker.setLatLng([destinyPos.lat, destinyPos.lng]);
+                    map.setView([userPos.lat, userPos.lng], 14);
+                    actualizarDirecciones();
+                    actualizarPrecioUI();
+                    document.getElementById('gpsStatus').innerHTML = '<i class="fas fa-check-circle"></i> ✅ Ubicación obtenida - Destino generado cerca';
+                },
+                () => { document.getElementById('gpsStatus').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Usa click en el mapa para colocar recogida y destino'; }
+            );
+        }
+    }
+    
+    function usarMiUbicacion() {
+        if (!navigator.geolocation) { alert("GPS no soportado"); return; }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                pickupMarker.setLatLng([userPos.lat, userPos.lng]);
+                pickupPos = userPos;
+                map.setView([userPos.lat, userPos.lng], 14);
+                if (!destinyPos) {
+                    destinyPos = generarDestinoCercano(userPos.lat, userPos.lng);
+                    destinyMarker.setLatLng([destinyPos.lat, destinyPos.lng]);
+                }
+                actualizarDirecciones();
+                actualizarPrecioUI();
+                document.getElementById('gpsStatus').innerHTML = '<i class="fas fa-check-circle"></i> ✅ Ubicación actualizada';
+            },
+            () => alert("No se pudo obtener ubicación")
+        );
+    }
+    
+    function resetearDestino() {
+        if (pickupPos) {
+            destinyPos = generarDestinoCercano(pickupPos.lat, pickupPos.lng);
+            destinyMarker.setLatLng([destinyPos.lat, destinyPos.lng]);
+            actualizarDirecciones();
+            actualizarPrecioUI();
+            document.getElementById('gpsStatus').innerHTML = '<i class="fas fa-sync-alt"></i> Destino restablecido cerca de recogida';
+        } else {
+            alert("Primero coloca el punto de recogida");
+        }
+    }
+    
+    function solicitarViaje() {
+        const nombre = document.getElementById('pasajeroNombre').value.trim();
+        if (!nombre) { alert("Ingresa tu nombre"); return; }
+        if (!pickupPos || !destinyPos) { alert("Coloca recogida y destino en el mapa"); return; }
+        
+        const distancia = calcularDistanciaKm(pickupPos, destinyPos);
+        const precioInfo = calcularPrecio(distancia);
+        const ahora = new Date();
+        
+        const datosViaje = {
+            id: Date.now(),
+            pasajero: nombre,
+            telefono: document.getElementById('pasajeroTelefono').value,
+            recogida: document.getElementById('direccionRecogida').value,
+            destino: document.getElementById('direccionDestino').value,
+            distancia_km: distancia.toFixed(2),
+            precio_total: precioInfo.precio,
+            conductor: CONDUCTOR.nombre,
+            fecha: document.getElementById('fechaViaje').value || ahora.toISOString().split('T')[0],
+            hora: document.getElementById('horaViaje').value || `${ahora.getHours()}:${ahora.getMinutes()}`,
+            tipoCarga: document.getElementById('tipoCarga').value,
+            observaciones: document.getElementById('observaciones').value
+        };
+        
+        let historial = JSON.parse(localStorage.getItem('viajesMoviRed') || '[]');
+        historial.push(datosViaje);
+        localStorage.setItem('viajesMoviRed', JSON.stringify(historial));
+        
+        mostrarMotocarro();
+        
+        const preview = document.getElementById('registroPreview');
+        preview.innerHTML = `✅ ¡VIAJE SOLICITADO!<br>ID: ${datosViaje.id}<br>👤 ${datosViaje.pasajero}<br>💰 $${datosViaje.precio_total} MXN<br>📏 ${datosViaje.distancia_km} km`;
+        preview.classList.add('visible');
+        setTimeout(() => preview.classList.remove('visible'), 5000);
+        
+        alert(`🛺 VIAJE SOLICITADO\n💰 Precio: $${precioInfo.precio} MXN\n📏 Distancia: ${distancia.toFixed(2)} km`);
+    }
+    
+    function limpiarFormulario() {
+        document.getElementById('pasajeroNombre').value = '';
+        document.getElementById('pasajeroTelefono').value = '';
+        document.getElementById('observaciones').value = '';
+        document.getElementById('tipoCarga').value = 'Mercado / Víveres';
+        alert("Formulario limpiado");
+    }
+    
+    function imprimirRegistro() {
+        if (!pickupPos || !destinyPos) { alert("Primero coloca recogida y destino"); return; }
+        const distancia = calcularDistanciaKm(pickupPos, destinyPos);
+        const precioInfo = calcularPrecio(distancia);
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html><head><title>Comprobante MoviRed</title>
+            <style>body{font-family:Arial;padding:30px;} .price{background:#ffd700;padding:10px;border-radius:12px;}</style>
+            </head><body>
+            <h2>🛺 MoviRed EXPRESS</h2>
+            <p><strong>Pasajero:</strong> ${document.getElementById('pasajeroNombre').value || 'N/A'}</p>
+            <p><strong>Recogida:</strong> ${document.getElementById('direccionRecogida').value}</p>
+            <p><strong>Destino:</strong> ${document.getElementById('direccionDestino').value}</p>
+            <p><strong>Distancia:</strong> ${distancia.toFixed(2)} km</p>
+            <div class="price"><strong>💰 TOTAL: $${precioInfo.precio} MXN</strong></div>
+            <p><strong>Conductor:</strong> ${CONDUCTOR.nombre}</p>
+            <p style="margin-top:30px;">¡Gracias por viajar con MoviRed!</p>
+            </body></html>
+        `);
+        win.document.close();
+        win.print();
+    }
+    
+    // ==================== INICIALIZACIÓN ====================
+    document.addEventListener('DOMContentLoaded', () => {
+        const ahora = new Date();
+        document.getElementById('fechaViaje').value = ahora.toISOString().split('T')[0];
+        document.getElementById('horaViaje').value = `${String(ahora.getHours()).padStart(2,'0')}:${String(ahora.getMinutes()).padStart(2,'0')}`;
+        
+        // Modo nocturno/diurno
+        const body = document.body;
+        const themeBtn = document.getElementById('nightModeBtn');
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light') { body.classList.remove('night-mode'); body.classList.add('light-mode'); themeBtn.innerHTML = '<i class="fas fa-moon"></i>'; }
+        themeBtn.addEventListener('click', () => {
+            if (body.classList.contains('night-mode')) {
+                body.classList.remove('night-mode'); body.classList.add('light-mode');
+                localStorage.setItem('theme', 'light'); themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
+            } else {
+                body.classList.remove('light-mode'); body.classList.add('night-mode');
+                localStorage.setItem('theme', 'dark'); themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        });
+        
+        // Inicializar mapa
+        initMap();
+        
+        // Eventos
+        document.getElementById('useMyLocationBtn').addEventListener('click', usarMiUbicacion);
+        document.getElementById('resetDestinyBtn').addEventListener('click', resetearDestino);
+        document.getElementById('btnRegistrarViaje').addEventListener('click', solicitarViaje);
+        document.getElementById('btnLimpiarForm').addEventListener('click', limpiarFormulario);
+        document.getElementById('btnImprimirRegistro').addEventListener('click', imprimirRegistro);
+        document.getElementById('wazePickupBtn').addEventListener('click', () => abrirWaze(pickupPos?.lat, pickupPos?.lng, "recogida"));
+        document.getElementById('wazeDestinyBtn').addEventListener('click', () => abrirWaze(destinyPos?.lat, destinyPos?.lng, "destino"));
+    });
+</script>
+</body>
+</html>

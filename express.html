@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Registro de Envíos - TuLogística</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f87a1f 0%, #e35f12 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            max-width: 950px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.25), 0 8px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .form-header {
+            background: #fff5ea;
+            padding: 28px 32px 20px 32px;
+            border-bottom: 3px solid #ff8c2e;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-size: 1.9rem;
+            color: #cc5500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .form-header h1 i {
+            font-size: 2rem;
+        }
+
+        .form-header p {
+            color: #b45a1c;
+            margin-top: 8px;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .brand-image {
+            background: #fef1e4;
+            text-align: center;
+            padding: 16px 20px 10px 20px;
+        }
+
+        /* ANIMACIÓN PARA EL LOGO - MOVIMIENTO FLOTANTE */
+        .logo-animado {
+            max-width: 130px;
+            height: auto;
+            border-radius: 35%;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.1));
+            animation: flotar 2.5s ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-animado:hover {
+            transform: scale(1.05);
+        }
+
+        /* Animación de flotación */
+        @keyframes flotar {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+  
+        @keyframes rebote {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-10px) rotate(2deg);
+            }
+        }
+
+        .form-body {
+            padding: 28px 32px 38px 32px;
+            background: white;
+        }
+
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            color: #e35f12;
+        }
+
+        .input-group input, 
+        .input-group select,
+        .input-group textarea {
+            padding: 12px 14px;
+            border: 1.5px solid #ffe0cc;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            background: #fffdf9;
+            outline: none;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: #f57c1e;
+            box-shadow: 0 0 0 3px rgba(245, 124, 30, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .row-doble {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .row-doble .input-group {
+            flex: 1;
+        }
+
+        hr {
+            margin: 20px 0 24px;
+            border: none;
+            height: 2px;
+            background: linear-gradient(to right, #ffd6b3, #ff9a4a, #ffd6b3);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: #ff7a24;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 5px 0 #b23c0a;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: #ff8c3e;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #b23c0a;
+        }
+
+        .btn-submit:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b23c0a;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #c2713a;
+            margin-top: 24px;
+            border-top: 1px solid #ffe0cc;
+            padding-top: 18px;
+        }
+
+        /* ESTILOS DE LA CAJA ANIMADA */
+        .modal-animado {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(3px);
+        }
+
+        .animated-box {
+            background: linear-gradient(135deg, #fff5ea 0%, #ffffff 100%);
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            animation: fadeInScale 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 2px solid #ff8c2e;
+            min-width: 280px;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff7a24;
+            border-right: 5px solid #ffaa66;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .animated-box p {
+            color: #cc5500;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .animated-box .small-text {
+            font-size: 0.85rem;
+            color: #b45a1c;
+            margin-top: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Panel para mostrar datos guardados */
+        .datos-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff8f0;
+            border-radius: 20px;
+            border-left: 4px solid #ff7a24;
+            display: none;
+        }
+
+        .datos-panel h4 {
+            color: #cc5500;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .datos-panel pre {
+            font-size: 0.8rem;
+            overflow-x: auto;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            font-family: monospace;
+        }
+
+        @media (max-width: 680px) {
+            .form-header h1 {
+                font-size: 1.4rem;
+            }
+            .form-body {
+                padding: 20px;
+            }
+            .two-columns {
+                gap: 12px;
+            }
+            .animated-box {
+                padding: 25px;
+                min-width: 240px;
+            }
+            .logo-animado {
+                max-width: 100px;
+            }
+        }
+
+        .toast-message {
+            visibility: hidden;
+            min-width: 240px;
+            background-color: #2e7d32;
+            color: white;
+            text-align: center;
+            border-radius: 40px;
+            padding: 12px;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: visibility 0s, opacity 0.3s;
+            opacity: 0;
+        }
+        .toast-message.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <div class="form-header">
+        <h1>
+            <span>📦</span> Registro de Envíos <span>🚚</span>
+        </h1>
+        <p>Completá los datos para gestionar tu paquete a domicilio</p>
+    </div>
+
+    <div class="brand-image">
+        <!-- LOGO CON ANIMACIÓN DE MOVIMIENTO -->
+        <img src="img/WhatsApp Image 2026-05-06 at 11.20.03 PM.jpeg" alt="MotoCargo" class="logo-animado">
+    </div>
+
+    <div class="form-body">
+        <form id="formEnvio">
+            <div class="two-columns">
+                <div class="column">
+                    <div class="input-group">
+                        <label>NOMBRE COMPLETO *</label>
+                        <input type="text" id="nombre" placeholder="Ej: Ana Rodríguez" required>
+                    </div>
+                    <div class="input-group">
+                        <label>TELÉFONO *</label>
+                        <input type="tel" id="telefono" placeholder="+56 9 1234 5678" required>
+                    </div>
+                    <div class="input-group">
+                        <label>DIRECCIÓN DE RECOGIDA *</label>
+                        <input type="text" id="direccionOrigen" placeholder="Calle, número, localidad" required>
+                    </div>
+                    <div class="input-group">
+                        <label>DIRECCIÓN DE ENTREGA *</label>
+                        <input type="text" id="direccionDestino" placeholder="Calle, número, referencia" required>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="input-group">
+                        <label>TIPO DE PAQUETE</label>
+                        <select id="tipoPaquete">
+                            <option value="caja">📦 Caja / Cartón</option>
+                            <option value="sobre">✉️ Sobre / Documentos</option>
+                            <option value="bolsa">🛍️ Bolsa / Embalaje flexible</option>
+                            <option value="otro">📦 Otro</option>
+                        </select>
+                    </div>
+                    <div class="row-doble">
+                        <div class="input-group">
+                            <label>PESO (kg) *</label>
+                            <input type="number" step="0.1" id="peso" placeholder="2.5" required>
+                        </div>
+                        <div class="input-group">
+                            <label>URGENCIA</label>
+                            <select id="urgencia">
+                                <option value="normal">🚚 Normal (2-3 días)</option>
+                                <option value="express">⚡ Express (24h)</option>
+                                <option value="same-day">🏍️ Same day (hoy)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>OBSERVACIONES (opcional)</label>
+                        <textarea id="observaciones" placeholder="Fragil, código de acceso, etc..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+     
+            <div class="datos-panel" id="datosPanel">
+                <h4>📋 ÚLTIMO ENVÍO REGISTRADO:</h4>
+                <pre id="datosImpresos"></pre>
+            </div>
+            
+            <hr>
+            <button type="submit" class="btn-submit">✈️ SOLICITAR ENVÍO ➕</button>
+            <div class="footer-note">
+                * Al enviar aceptas nuestros términos y políticas de entrega. Cotización será enviada al instante.
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div id="modalAnimado" class="modal-animado">
+    <div class="animated-box">
+        <div class="spinner"></div>
+        <p>💾 Guardando datos...</p>
+        <div class="small-text">Procesando tu solicitud</div>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast-message">✅ Registro exitoso - Revisaremos tu solicitud</div>
+
+<script>
+    (function() {
+        const form = document.getElementById('formEnvio');
+        const toast = document.getElementById('toastMsg');
+        const modal = document.getElementById('modalAnimado');
+        const datosPanel = document.getElementById('datosPanel');
+        const datosImpresos = document.getElementById('datosImpresos');
+
+        function showMessage(msg, isError = false) {
+            toast.textContent = msg || (isError ? '❌ Error, revisa los campos' : '✅ Registro exitoso - Revisaremos tu solicitud');
+            if(isError) {
+                toast.style.backgroundColor = '#d32f2f';
+            } else {
+                toast.style.backgroundColor = '#2e7d32';
+            }
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.style.backgroundColor = '#2e7d32';
+            }, 3000);
+        }
+
+        function imprimirDatosEnPantalla(datos) {
+            const textoFormateado = `
+📦 DATOS DEL ENVÍO:
+─────────────────────
+👤 Nombre: ${datos.nombre}
+📞 Teléfono: ${datos.telefono}
+📍 Recogida: ${datos.direccionOrigen}
+🎯 Entrega: ${datos.direccionDestino}
+📦 Tipo de paquete: ${datos.tipoPaquete}
+⚖️ Peso: ${datos.peso} kg
+⚡ Urgencia: ${datos.urgencia}
+💬 Observaciones: ${datos.observaciones || "Sin observaciones"}
+🕒 Fecha y hora: ${new Date(datos.fechaRegistro).toLocaleString('es-ES')}
+─────────────────────
+✅ Estado: Registrado exitosamente
+            `;
+            
+            datosImpresos.textContent = textoFormateado;
+            datosPanel.style.display = 'block';
+        }
+
+        // Función para mostrar animación y guardar
+        async function guardarConAnimacion(datosRegistro) {
+            // Mostrar caja animada
+            modal.style.display = 'flex';
+            
+            // Simular tiempo de procesamiento (1.5 segundos)
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // IMPRIMIR EN CONSOLA
+            console.log('=== DATOS DEL ENVÍO GUARDADOS ===');
+            console.log('Datos completos:', datosRegistro);
+            console.table(datosRegistro);
+            console.log('=== FIN DEL REGISTRO ===');
+            
+            // IMPRIMIR EN PANTALLA
+            imprimirDatosEnPantalla(datosRegistro);
+            
+            // Guardar en localStorage
+            const historial = JSON.parse(localStorage.getItem('historialEnvios') || '[]');
+            historial.unshift(datosRegistro);
+            if(historial.length > 10) historial.pop();
+            localStorage.setItem('historialEnvios', JSON.stringify(historial));
+            localStorage.setItem('ultimoEnvio', JSON.stringify(datosRegistro));
+            
+            // Ocultar caja animada
+            modal.style.display = 'none';
+            
+            return true;
+        }
+
+        // Evento principal del formulario
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const origen = document.getElementById('direccionOrigen').value.trim();
+            const destino = document.getElementById('direccionDestino').value.trim();
+            const peso = document.getElementById('peso').value;
+
+            // Validaciones
+            if(!nombre || !telefono || !origen || !destino || !peso) {
+                showMessage('⚠️ Por favor completa los campos obligatorios (Nombre, Teléfono, Direcciones y Peso)', true);
+                return;
+            }
+            if(isNaN(parseFloat(peso)) || parseFloat(peso) <= 0) {
+                showMessage('⚠️ Ingrese un peso válido mayor a 0', true);
+                return;
+            }
+            if(telefono.length < 7) {
+                showMessage('📞 El teléfono parece demasiado corto, verifica', true);
+                return;
+            }
+
+            // Crear objeto con los datos
+            const datosRegistro = {
+                nombre: nombre,
+                telefono: telefono,
+                direccionOrigen: origen,
+                direccionDestino: destino,
+                tipoPaquete: document.getElementById('tipoPaquete').options[document.getElementById('tipoPaquete').selectedIndex].text,
+                peso: parseFloat(peso),
+                urgencia: document.getElementById('urgencia').options[document.getElementById('urgencia').selectedIndex].text,
+                observaciones: document.getElementById('observaciones').value,
+                fechaRegistro: new Date().toISOString()
+            };
+            
+            // Guardar con animación
+            await guardarConAnimacion(datosRegistro);
+            
+            // Mostrar mensaje de éxito
+            showMessage('📦 ¡Envío registrado! En breve te contactaremos con el costo y tracking.', false);
+        });
+
+        // Cargar último envío si existe al iniciar la página
+        function cargarUltimoEnvio() {
+            const ultimo = localStorage.getItem('ultimoEnvio');
+            if(ultimo) {
+                try {
+                    const datos = JSON.parse(ultimo);
+                    imprimirDatosEnPantalla(datos);
+                    console.log('📦 Último envío cargado:', datos.nombre);
+                } catch(e) {
+                    console.error('Error al cargar último envío:', e);
+                }
+            }
+        }
+        
+        // Cargar último envío al iniciar
+        cargarUltimoEnvio();
+        
+        console.log('🚀 Sistema de registro de envíos listo - Logo animado + Caja animada al guardar');
+        
+    })();
+</script>
+</body>
+</html>
